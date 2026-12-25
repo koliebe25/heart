@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 심장 박동과 혈류 시뮬레이터</title>
+<!-- 이 파일은 src/ 에서 자동으로 만들어집니다. 고칠 때는 src/ 를 수정하고 npm run build 를 실행하세요. -->
+<style>/*CSS*/</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>심장 박동과 혈류</h1>
+    <ul class="legend">
+      <li><i class="cell venous"></i>정맥혈: 산소가 적은 피</li>
+      <li><i class="cell arterial"></i>동맥혈: 산소가 많은 피</li>
+    </ul>
+    <button type="button" class="plain" id="reset">정면으로 되돌리기</button>
+  </header>
+
+  <nav class="parts" id="parts" aria-label="심장 부위 고르기"></nav>
+
+  <main class="stage" id="stage">
+    <canvas id="view" aria-label="움직이는 3D 심장 모형. 드래그로 돌리고 휠로 확대합니다."></canvas>
+    <p class="loading" id="loading">심장 모형을 만드는 중이에요</p>
+  </main>
+
+  <aside class="card" id="card">
+    <div aria-live="polite">
+      <h2 id="name"></h2>
+      <p class="blood" id="blood"></p>
+      <p id="role"></p>
+      <p class="note" id="note"></p>
+      <ol class="route" id="route"></ol>
+    </div>
+    <p class="now" id="now"></p>
+    <p class="side" id="side">화면은 마주 본 심장이라 왼쪽·오른쪽이 반대로 보여요. 화면 왼쪽이 ‘우심방·우심실’이에요.</p>
+  </aside>
+
+  <section class="controls" aria-label="조작 패널">
+    <button type="button" class="play" id="play"></button>
+    <div class="bpm">
+      <label for="bpm">심박수</label>
+      <output id="bpmOut" for="bpm"></output>
+      <input type="range" id="bpm" min="50" max="150" step="1" value="72">
+      <span class="scale" aria-hidden="true"><span>50</span><span>100</span><span>150</span></span>
+    </div>
+    <div class="cycle">
+      <p id="phase"></p>
+      <div class="strip" aria-hidden="true"><i id="segA"></i><i id="segV"></i><i id="segD"></i><b id="head"></b></div>
+      <p class="hint" id="beatLen"></p>
+    </div>
+    <div class="modes" role="group" aria-label="순환 하이라이트">
+      <button type="button" data-mode="all">전체 보기</button>
+      <button type="button" data-mode="systemic">체순환</button>
+      <button type="button" data-mode="pulmonary">폐순환</button>
+    </div>
+    <button type="button" class="switch" id="cut" role="switch" aria-checked="false"><i></i>단면 보기</button>
+  </section>
+</div>
+<svg class="leader" id="leader" aria-hidden="true"><path/><circle r="5"/></svg>
+<script>/*JS*/</script>
+</body>
+</html>
