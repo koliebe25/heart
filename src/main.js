@@ -170,7 +170,7 @@ function renderCard() {
   const m = MODES[state.mode], p = state.part === null ? null : PARTS[state.part];
   $('name').textContent = (p ?? m).name;
   $('role').textContent = (p ?? m).role;
-  $('note').textContent = p?.note ?? '';
+  $('note').textContent = (p ?? m).note;
   const b = $('blood');
   b.className = 'blood';
   b.replaceChildren();
@@ -218,12 +218,12 @@ function setPlaying(on) {
 }
 function setBpm(v) {
   state.bpm = v;
-  $('bpmOut').textContent = `${v} BPM`;
+  $('bpmOut').textContent = `1분에 ${v}번 (${v} BPM)`;
   const c = cycle(v), pct = (x) => `${(x * 100).toFixed(2)}%`;
   $('segA').style.width = pct(c.atrial);
   $('segV').style.width = pct(c.sysEnd - c.atrial);
   $('segD').style.width = pct(1 - c.sysEnd);
-  $('beatLen').textContent = `한 번 뛰는 데 ${c.T.toFixed(2)}초, 그중 쉬는 시간 ${((1 - c.sysEnd) * c.T).toFixed(2)}초`;
+  $('beatLen').textContent = `한 번 뛰는 데 ${c.T.toFixed(2)}초, 그중 펴지는 시간 ${((1 - c.sysEnd) * c.T).toFixed(2)}초`;
 }
 
 for (const group of ['방', '혈관', '판막']) {
@@ -336,16 +336,16 @@ function drawLeader(h) {
 
 /* ---------- 매 프레임 ---------- */
 const PHASE_TEXT = {
-  A: '심방 수축: 남은 피까지 심실로 밀어 넣어요',
-  V: '심실 수축: 피를 폐와 온몸으로 뿜어요',
-  D: '이완: 쉬면서 심실에 피를 채워요',
+  A: '심방이 꾹! 남은 피를 심실로 보내요 (심방 수축)',
+  V: '심실이 꽉! 피를 폐와 온몸으로 뿜어요 (심실 수축)',
+  D: '심장이 펴지며 피를 채워요 (이완)',
 };
 function partNow(h) {
   if (state.part === null) return '';
   const p = PARTS[state.part];
-  if (p.valve) return `지금은 ${(p.valve === 'sl') === h.sys ? '열려' : '닫혀'} 있어요`;
-  if (p.key === 'ra' || p.key === 'la') return h.name === 'A' ? '지금은 수축 중이에요' : '지금은 피를 받는 중이에요';
-  if (p.key === 'rv' || p.key === 'lv') return h.sys ? '지금은 수축 중이에요' : '지금은 피를 채우는 중이에요';
+  if (p.valve) return `지금 문이 ${(p.valve === 'sl') === h.sys ? '열려' : '닫혀'} 있어요`;
+  if (p.key === 'ra' || p.key === 'la') return h.name === 'A' ? '지금 꽉 오므라들고 있어요' : '지금 피가 들어오고 있어요';
+  if (p.key === 'rv' || p.key === 'lv') return h.sys ? '지금 꽉 오므라들고 있어요' : '지금 피를 채우고 있어요';
   return '';
 }
 const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };

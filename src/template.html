@@ -30,17 +30,17 @@
       <h2 id="name"></h2>
       <p class="blood" id="blood"></p>
       <p id="role"></p>
-      <p class="note" id="note"></p>
       <ol class="route" id="route"></ol>
+      <div class="note"><h3>더 알아보기</h3><p id="note"></p></div>
     </div>
     <p class="now" id="now"></p>
-    <p class="side" id="side">화면은 마주 본 심장이라 왼쪽·오른쪽이 반대로 보여요. 화면 왼쪽이 ‘우심방·우심실’이에요.</p>
+    <p class="side" id="side">친구와 마주 보고 선 것처럼 왼쪽과 오른쪽이 반대로 보여요. 그래서 우심방과 우심실이 화면 왼쪽에 있어요.</p>
   </aside>
 
   <section class="controls" aria-label="조작 패널">
     <button type="button" class="play" id="play"></button>
     <div class="bpm">
-      <label for="bpm">심박수</label>
+      <label for="bpm">심장이 뛰는 빠르기</label>
       <output id="bpmOut" for="bpm"></output>
       <input type="range" id="bpm" min="50" max="150" step="1" value="72">
       <span class="scale" aria-hidden="true"><span>50</span><span>100</span><span>150</span></span>
