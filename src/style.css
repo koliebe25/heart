@@ -16,6 +16,7 @@ button, input { font: inherit; color: inherit; }
 button { background: none; border: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--ivory); outline-offset: 2px; }
 ul, ol { list-style: none; padding: 0; }
+[hidden] { display: none !important; }
 
 .app {
   height: 100%; min-height: 620px; display: grid;
@@ -28,7 +29,9 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1.3
 .cell { width: 15px; height: 15px; border-radius: 50%; flex: none; }
 .cell.venous { background: radial-gradient(circle, #3f74c4 25%, var(--venous) 60%); }
 .cell.arterial { background: radial-gradient(circle, #b93b34 25%, var(--arterial) 60%); }
-.plain { margin-left: auto; padding: 7px 0; font-size: 15px; color: var(--mist); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--drape-line); }
+.quizToggle { margin-left: auto; padding: 8px 16px; border-radius: 6px; background: var(--ivory); color: var(--drape); font-weight: 700; }
+.quizToggle:hover { background: #fbeecb; }
+.plain {  padding: 7px 0; font-size: 15px; color: var(--mist); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--drape-line); }
 .plain:hover { color: var(--gauze); }
 
 .parts { grid-area: parts; padding: 10px 0 10px 28px; overflow-y: auto; }
@@ -93,6 +96,18 @@ canvas:active { cursor: grabbing; }
 .leader circle { fill: none; stroke: var(--gauze); stroke-width: 2; }
 .leader.off { display: none; }
 
+.quiz .count { font-size: 15px; color: var(--mist); }
+.card .quiz h2 { font-size: 25px; line-height: 1.4; letter-spacing: -.02em; }
+.quiz h2:focus { outline: none; }
+.quiz .say { margin-top: 12px; padding: 12px 14px; border-radius: 6px; background: var(--drape-up); }
+.quiz .say b { display: block; color: var(--ivory); }
+.quiz .choices { display: grid; gap: 10px; margin-top: 16px; }
+.quiz .choices button { padding: 12px 16px; border-radius: 6px; text-align: left; background: var(--gauze); color: var(--drape); font-weight: 700; }
+.quiz .choices button:hover { background: #fff; }
+.quiz .choices small { display: block; font-size: 14px; font-weight: 400; }
+.quiz .choices .quiet { background: none; color: var(--gauze); border: 1px solid var(--drape-line); font-weight: 500; }
+.quiz .choices .quiet:hover { background: var(--drape-up); }
+
 @media (max-width: 1240px) {
   .app { grid-template-columns: 164px minmax(0, 1fr) 280px; }
   .controls { flex-wrap: wrap; }
@@ -100,7 +115,10 @@ canvas:active { cursor: grabbing; }
 @media (max-width: 860px) {
   .app { height: auto; min-height: 0; grid-template: "top" auto "stage" 58vh "controls" auto "card" auto "parts" auto / minmax(0, 1fr); }
   .top, .controls, .card, .parts { padding-left: 18px; padding-right: 18px; }
-  .plain { margin-left: 0; }
+  .quizToggle { margin-left: 0; }
+  /* 퀴즈 중에는 문제를 심장 바로 위에 둔다 */
+  .app.quizzing { grid-template: "top" auto "card" auto "stage" 52vh "controls" auto "parts" auto / minmax(0, 1fr); }
+  .app.quizzing .side { display: none; }
   .controls { gap: 16px 20px; }
   .bpm, .cycle { flex: 1 1 100%; max-width: none; }
   .play { flex: 1; }

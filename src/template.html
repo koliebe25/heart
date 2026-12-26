@@ -8,13 +8,14 @@
 <style>/*CSS*/</style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app">
   <header class="top">
     <h1>심장 박동과 혈류</h1>
     <ul class="legend">
       <li><i class="cell venous"></i>정맥혈: 산소가 적은 피</li>
       <li><i class="cell arterial"></i>동맥혈: 산소가 많은 피</li>
     </ul>
+    <button type="button" class="quizToggle" id="quizToggle">퀴즈 풀기</button>
     <button type="button" class="plain" id="reset">정면으로 되돌리기</button>
   </header>
 
@@ -26,7 +27,8 @@
   </main>
 
   <aside class="card" id="card">
-    <div aria-live="polite">
+    <div id="quiz" class="quiz" aria-live="polite" hidden></div>
+    <div id="info" aria-live="polite">
       <h2 id="name"></h2>
       <p class="blood" id="blood"></p>
       <p id="role"></p>

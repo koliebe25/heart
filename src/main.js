@@ -4,6 +4,7 @@ import { PARTS, PART_ID as ID, MODES } from './parts.js';
 import { buildAnatomy, beat, BEAT_GLSL } from './anatomy.js';
 import { Flow } from './flow.js';
 import { buildValves } from './valves.js';
+import { Quiz, LEVELS, QUIZ_SIZE } from './quiz.js';
 
 const $ = (id) => document.getElementById(id);
 const C = (hex) => new THREE.Color(hex);
@@ -236,7 +237,7 @@ for (const group of ['방', '혈관', '판막']) {
     btn.dataset.part = i;
     btn.textContent = p.name;
     btn.style.setProperty('--c', BLOOD[p.blood].css);
-    btn.onclick = () => select(state.part === i ? null : i);
+    btn.onclick = () => pick(state.part === i ? null : i);
     li.append(btn);
     ul.append(li);
   });
@@ -251,6 +252,85 @@ $('cut').onclick = () => {
   if (state.cut) goHome(); // 단면은 앞쪽을 잘라 낸 모습이라 정면에서 봐야 잘 보인다.
 };
 $('reset').onclick = () => goHome();
+
+/* ---------- 퀴즈 ---------- */
+let quizOn = false, quiz = null; // quizOn 인데 quiz 가 없으면 난이도를 고르는 중
+
+const el = (tag, text, cls) => {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+};
+function choice(text, onclick, { small, quiet } = {}) {
+  const b = el('button', text, quiet && 'quiet');
+  b.type = 'button';
+  if (small) b.append(el('small', small));
+  b.onclick = onclick;
+  return b;
+}
+function say(title, ...lines) {
+  const d = el('div', '', 'say');
+  d.append(el('b', title), ...lines.map((t) => el('p', t)));
+  return d;
+}
+// 받침이 있으면 '이에요', 없으면 '예요'
+const isIt = (w) => w + ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? '이에요' : '예요');
+function renderQuiz() {
+  const box = $('quiz'), choices = el('div', '', 'choices'), out = [];
+  const title = (text) => { const h = el('h2', text); h.tabIndex = -1; return h; };
+  if (!quiz) {
+    out.push(title('어떤 퀴즈를 풀어 볼까요?'), el('p', `${QUIZ_SIZE}문제가 나와요. 심장에서 답이 되는 곳을 직접 눌러 보세요.`));
+    for (const [key, l] of Object.entries(LEVELS)) choices.append(choice(l.name, () => startQuiz(key), { small: l.who }));
+  } else if (quiz.status === 'done') {
+    const { score } = quiz;
+    out.push(title(`${QUIZ_SIZE}문제 중 ${score}문제를 한 번에 맞혔어요`),
+      el('p', score === QUIZ_SIZE ? '완벽해요! 심장 박사님이네요.' : score >= 3 ? '잘했어요! 헷갈린 곳만 다시 살펴보면 돼요.' : '괜찮아요. 전체 보기에서 피의 길을 따라가 본 뒤 다시 풀어 보세요.'));
+    const other = quiz.level === 'easy' ? 'hard' : 'easy';
+    choices.append(choice('다시 풀기', () => startQuiz(quiz.level), { small: '문제가 새로 섞여요' }),
+      choice(`${LEVELS[other].name} 문제 풀기`, () => startQuiz(other), { quiet: true }));
+  } else {
+    const { item, status } = quiz;
+    const answer = PARTS[ID[item.answer]].name;
+    out.push(el('p', `${LEVELS[quiz.level].name} ${QUIZ_SIZE}문제 중 ${quiz.index + 1}번째`, 'count'), title(item.q));
+    if (status === 'correct') out.push(say(`정답이에요! ${answer}`, item.why));
+    else if (status === 'revealed') out.push(say(`정답은 ${isIt(answer)}`, item.why));
+    else if (quiz.misses) out.push(say(`거기는 ${isIt(PARTS[ID[quiz.lastWrong]].name)}`, `힌트: ${item.hint}`));
+    else out.push(el('p', '심장이나 부위 목록에서 답을 눌러 보세요.'));
+    if (status !== 'asking') choices.append(choice(quiz.index === QUIZ_SIZE - 1 ? '결과 보기' : '다음 문제', () => { quiz.next(); refreshQuiz(); }));
+  }
+  if (choices.children.length) out.push(choices);
+  box.replaceChildren(...out);
+}
+// 새 문제로 넘어가면 강조를 지우고 제목으로 초점을 옮긴다.
+function refreshQuiz() {
+  setMode('all');
+  renderQuiz();
+  $('quiz').querySelector('h2').focus({ preventScroll: true });
+}
+function startQuiz(level) {
+  quiz = new Quiz(level);
+  refreshQuiz();
+}
+function toggleQuiz() {
+  quizOn = !quizOn;
+  quiz = null;
+  $('app').classList.toggle('quizzing', quizOn);
+  $('quiz').hidden = !quizOn;
+  $('info').hidden = quizOn;
+  $('quizToggle').textContent = quizOn ? '퀴즈 그만하기' : '퀴즈 풀기';
+  if (quizOn) refreshQuiz(); else setMode('all');
+}
+$('quizToggle').onclick = toggleQuiz;
+
+// 부위를 눌렀을 때: 평소에는 설명을 보여 주고, 퀴즈 중에는 답으로 받는다.
+function pick(part) {
+  if (!quizOn) { select(part); return; }
+  if (part === null || quiz?.status !== 'asking') return;
+  quiz.answer(PARTS[part].key);
+  if (quiz.status !== 'asking') select(ID[quiz.item.answer]);
+  renderQuiz();
+}
 
 /* ---------- 카메라 ---------- */
 let homeDistance = 14, flight = null;
@@ -304,7 +384,7 @@ function partAt(e) {
 let down = null, hover = null;
 canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
 canvas.addEventListener('pointerup', (e) => {
-  if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) select(partAt(e));
+  if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) pick(partAt(e));
   down = null;
 });
 canvas.addEventListener('pointermove', (e) => { if (!e.buttons && e.pointerType === 'mouse') hover = e; });
@@ -323,11 +403,11 @@ function drawLeader(h) {
   if (valve) tmp.copy(valve.group.position);
   else beat(tmp.set(...ANCHOR[PARTS[state.part].key]), h.a, h.v);
   tmp.project(camera);
-  const s = canvas.getBoundingClientRect(), t = $('name').getBoundingClientRect();
+  const s = canvas.getBoundingClientRect(), t = (quizOn ? $('quiz').querySelector('h2') : $('name')).getBoundingClientRect();
   const x = s.left + ((tmp.x + 1) / 2) * s.width, y = s.top + ((1 - tmp.y) / 2) * s.height;
   const inside = x > s.left && x < s.right && y > s.top && y < s.bottom;
   leader.classList.toggle('off', !inside);
-  const x1 = t.left - 10, y1 = t.top + t.height / 2, bend = s.right - 26;
+  const x1 = t.left - 10, y1 = t.top + Math.min(t.height / 2, 18), bend = s.right - 26;
   const dx = bend - x, dy = y1 - y, len = Math.hypot(dx, dy) || 1;
   leader.firstElementChild.setAttribute('d', `M${x1} ${y1}H${bend}L${x + (dx / len) * 6} ${y + (dy / len) * 6}`);
   leader.lastElementChild.setAttribute('cx', x);
@@ -400,7 +480,7 @@ function frame(now) {
   $('head').style.left = `${state.phase * 100}%`;
   for (const [id, n] of [['segA', 'A'], ['segV', 'V'], ['segD', 'D']]) $(id).classList.toggle('on', h.name === n);
   setText($('phase'), PHASE_TEXT[h.name]);
-  setText($('now'), partNow(h));
+  setText($('now'), quizOn ? '' : partNow(h));
 }
 const tmpColor = C('#f0dcae');
 
